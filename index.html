@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Veltrion Studio — Landing Pages That Do The Selling</title>
+  <meta name="description" content="Veltrion Studio designs and ships cinematic landing pages for ambitious brands. One sprint. One page. Measurable lift." />
+
+  <meta property="og:title" content="Veltrion Studio" />
+  <meta property="og:description" content="Cinematic landing pages, shipped in seven days." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="assets/styles.css?v=25" />
+
+  <!-- Debug: capture any uncaught error / rejection for inspection -->
+  <script>
+    window.__errors = [];
+    window.addEventListener('error', (e) => window.__errors.push((e.message||'')+' @ '+(e.filename||'')+':'+(e.lineno||'')));
+    window.addEventListener('unhandledrejection', (e) => window.__errors.push('REJECT: '+String(e.reason)));
+  </script>
+
+  <!-- Three.js import map (resolves bare "three" + addons for the 3D bird) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body class="is-loading">
+
+  <!-- Living atmospheric background (gold ember clouds + drifting embers) -->
+  <canvas class="ambient" aria-hidden="true"></canvas>
+
+  <!-- Custom cursor -->
+  <div class="cursor" data-cursor aria-hidden="true">
+    <div class="cursor__dot"></div>
+    <div class="cursor__ring"></div>
+  </div>
+
+  <!-- Real-time 3D golden hummingbird (Three.js). Hero centerpiece:
+       approaches the screen, hovers big, turns, and flies away. -->
+  <canvas id="bird3d" aria-hidden="true"></canvas>
+
+  <!-- Grain + vignette overlays -->
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Letterbox bars (cinematic frame) -->
+  <div class="letterbox letterbox--top" aria-hidden="true"></div>
+  <div class="letterbox letterbox--bottom" aria-hidden="true"></div>
+
+  <!-- Scrub / timeline indicator (persists across page) -->
+  <aside class="timeline" aria-hidden="true">
+    <div class="timeline__rail"><div class="timeline__fill" data-progress></div></div>
+    <div class="timeline__meta">
+      <span class="timeline__scene" data-scene>01</span>
+      <span class="timeline__sep">/</span>
+      <span class="timeline__total">07</span>
+    </div>
+  </aside>
+
+  <!-- Top nav (minimal, film-credit style) -->
+  <header class="topbar">
+    <a class="topbar__brand" href="#hero" aria-label="Veltrion Studio home">
+      <span class="topbar__brand-mark">V</span>
+      <span class="topbar__brand-name">Veltrion Studio</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Primary">
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#process">Process</a>
+      <a href="#contact" class="topbar__cta">Start a project</a>
+    </nav>
+    <div class="topbar__status">
+      <span class="topbar__dot" aria-hidden="true"></span>
+      <span>Now booking — Q3 2026</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============ SCENE 01 — HERO (pinned cinematic scene) ============ -->
+    <section class="hero-pin" id="hero" data-scene-id="01">
+      <div class="hero-scene">
+
+        <!-- Optional cinematic video backdrop — drop a file at assets/hero.mp4 and it
+             auto-enables (JS checks for it). Falls back to the ambient/haze if absent. -->
+        <video class="hero-video" muted loop playsinline aria-hidden="true" data-hero-video></video>
+
+        <!-- Ambient cinematic background (canvas-rendered drifting particles) -->
+        <canvas class="hero-bg" aria-hidden="true"></canvas>
+
+        <!-- Atmospheric gradient haze layer -->
+        <div class="hero-haze" aria-hidden="true">
+          <div class="hero-haze__blob hero-haze__blob--a"></div>
+          <div class="hero-haze__blob hero-haze__blob--b"></div>
+          <div class="hero-haze__blob hero-haze__blob--c"></div>
+        </div>
+
+        <!-- Liquid-metal centerpiece (black chrome, crimson reflections) -->
+        <canvas id="hero3d" aria-hidden="true"></canvas>
+
+        <!-- (Hummingbird is now a global fixed-position element — see <div class="bird"> in <body>) -->
+
+        <!-- Hero content (scroll-driven phases) -->
+        <div class="hero-content">
+
+          <div class="hero__meta" data-phase="meta">
+            <span class="kicker">Act I</span>
+            <span class="kicker kicker--dim">Studio intro · 00:00</span>
+          </div>
+
+          <h1 class="hero__title" aria-label="Veltrion Studio" data-phase="title">
+            <span class="hero__line">
+              <span class="hero__word">Veltrion</span>
+            </span>
+            <span class="hero__line hero__line--alt">
+              <span class="hero__word hero__word--italic">Studio</span>
+            </span>
+          </h1>
+
+          <p class="hero__sub" data-phase="sub">
+            <span class="hero__sub-eyebrow">A landing-page studio for ambitious brands.</span>
+            <span class="hero__sub-body">We design and ship cinematic, conversion-led one-pagers in seven days. One sprint. One page. Measurable lift.</span>
+          </p>
+
+          <div class="hero__foot" data-phase="cta">
+            <a href="#contact" class="btn btn--accent" data-cursor-hover>
+              <span>Start a project</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M5 12h12.5l-4.7-4.7 1.4-1.4L21.4 12l-7.2 7.2-1.4-1.4 4.7-4.8H5z"/></svg>
+            </a>
+            <a href="#work" class="btn btn--ghost" data-cursor-hover>Selected work</a>
+          </div>
+
+          <div class="hero__scroll" aria-hidden="true" data-phase="scroll">
+            <span class="hero__scroll-label">Scroll · keep going</span>
+            <span class="hero__scroll-bar"></span>
+          </div>
+        </div>
+
+        <!-- Ambient marquee — appears at the end of the pinned scene -->
+        <div class="marquee" aria-hidden="true" data-phase="marquee">
+          <div class="marquee__track">
+            <span>Veltrion Studio</span><span class="marquee__dot">●</span>
+            <span>Cinematic landing pages</span><span class="marquee__dot">●</span>
+            <span>Seven-day sprints</span><span class="marquee__dot">●</span>
+            <span>Shipped from Budapest</span><span class="marquee__dot">●</span>
+            <span>Now booking Q3 2026</span><span class="marquee__dot">●</span>
+            <span>Veltrion Studio</span><span class="marquee__dot">●</span>
+            <span>Cinematic landing pages</span><span class="marquee__dot">●</span>
+            <span>Seven-day sprints</span><span class="marquee__dot">●</span>
+            <span>Shipped from Budapest</span><span class="marquee__dot">●</span>
+            <span>Now booking Q3 2026</span><span class="marquee__dot">●</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============ SCENE 02 — MANIFESTO ============ -->
+    <section class="manifesto" id="manifesto" data-scene-id="02">
+      <div class="scene-marker">
+        <span>Scene 02</span><span class="scene-marker__sep">—</span><span>Manifesto</span>
+      </div>
+
+      <h2 class="manifesto__title">
+        <span data-reveal-chars>Most landing pages</span>
+        <span data-reveal-chars class="manifesto__title--italic">whisper.</span>
+        <span data-reveal-chars>Ours <em>perform.</em></span>
+      </h2>
+
+      <div class="manifesto__grid">
+        <p class="manifesto__lead">
+          We don't ship templates. We design one-page narratives — cut like film, written like a pitch, built to convert.
+        </p>
+        <ul class="manifesto__list">
+          <li><span class="manifesto__num">01</span> Cinematic motion that earns attention.</li>
+          <li><span class="manifesto__num">02</span> Copy that sells, not just describes.</li>
+          <li><span class="manifesto__num">03</span> Built for the actual phones people use.</li>
+          <li><span class="manifesto__num">04</span> Shipped in days, not quarters.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 03 — SELECTED WORK ============ -->
+    <section class="work" id="work" data-scene-id="03">
+      <div class="scene-marker">
+        <span>Scene 03</span><span class="scene-marker__sep">—</span><span>Selected work</span>
+      </div>
+
+      <h2 class="section-title">Selected<br><em>work.</em></h2>
+
+      <ol class="work__list" role="list">
+
+        <li class="work-card" data-cursor-hover>
+          <a href="https://esiklevente222-lgtm.github.io/ludwighaus_landing/" target="_blank" rel="noopener" class="work-card__inner">
+            <div class="work-card__num">N°<strong>01</strong></div>
+            <div class="work-card__main">
+              <h3 class="work-card__client">Ludwighaus</h3>
+              <p class="work-card__tag">Alpine panzió · Booking-led one-pager</p>
+              <p class="work-card__brief">A multilingual landing page for a youthful alpine guesthouse — mountain photography, frictionless booking flow, and a brand differentiator (yes, the free pálinka) hero-treated like a film credit.</p>
+            </div>
+            <div class="work-card__meta">
+              <span><em>Sector</em><br>Hospitality</span>
+              <span><em>Year</em><br>2025</span>
+              <span><em>Scope</em><br>Design · Build · Ship</span>
+              <span><em>Status</em><br>Live<span class="work-card__live"></span></span>
+            </div>
+            <div class="work-card__arrow" aria-hidden="true">View live →</div>
+          </a>
+        </li>
+
+        <li class="work-card" data-cursor-hover>
+          <div class="work-card__inner work-card__inner--concept">
+            <div class="work-card__num">N°<strong>02</strong></div>
+            <div class="work-card__main">
+              <h3 class="work-card__client">Hexpoint Capital</h3>
+              <p class="work-card__tag">Concept — Boutique investment firm · Manifesto-led LP</p>
+              <p class="work-card__brief">A dark, editorial one-pager pitching a boutique European venture firm. Treats the founders' thesis as a long-read essay, ending on a single CTA: "Pitch us a heretical idea."</p>
+            </div>
+            <div class="work-card__meta">
+              <span><em>Sector</em><br>Finance · VC</span>
+              <span><em>Year</em><br>2026</span>
+              <span><em>Scope</em><br>Concept work</span>
+              <span><em>Status</em><br>In studio</span>
+            </div>
+            <div class="work-card__arrow" aria-hidden="true">Concept ↗</div>
+          </div>
+        </li>
+
+        <li class="work-card" data-cursor-hover>
+          <div class="work-card__inner work-card__inner--concept">
+            <div class="work-card__num">N°<strong>03</strong></div>
+            <div class="work-card__main">
+              <h3 class="work-card__client">Cassia &amp; Oak</h3>
+              <p class="work-card__tag">Concept — DTC fragrance launch · Story-led product LP</p>
+              <p class="work-card__brief">A single-product launch page for an artisanal fragrance house. Scroll-driven scent notes, slow ambient motion, and a waitlist CTA disguised as a film teaser sign-up.</p>
+            </div>
+            <div class="work-card__meta">
+              <span><em>Sector</em><br>DTC · Beauty</span>
+              <span><em>Year</em><br>2026</span>
+              <span><em>Scope</em><br>Concept work</span>
+              <span><em>Status</em><br>In studio</span>
+            </div>
+            <div class="work-card__arrow" aria-hidden="true">Concept ↗</div>
+          </div>
+        </li>
+
+        <li class="work-card work-card--placeholder" data-cursor-hover>
+          <div class="work-card__inner">
+            <div class="work-card__num">N°<strong>04</strong></div>
+            <div class="work-card__main">
+              <h3 class="work-card__client">Your project</h3>
+              <p class="work-card__tag">Reserved — Q3 2026</p>
+              <p class="work-card__brief">One slot left this quarter. If your brand is ready to look the part, we'd like to hear from you.</p>
+            </div>
+            <a href="#contact" class="work-card__arrow work-card__arrow--cta">Take this slot →</a>
+          </div>
+        </li>
+
+      </ol>
+    </section>
+
+    <!-- ============ SCENE 04 — SERVICES ============ -->
+    <section class="services" id="services" data-scene-id="04">
+      <div class="scene-marker">
+        <span>Scene 04</span><span class="scene-marker__sep">—</span><span>What we build</span>
+      </div>
+
+      <h2 class="section-title">What we <em>build.</em></h2>
+
+      <div class="services__grid">
+
+        <article class="service" data-cursor-hover>
+          <header class="service__head">
+            <span class="service__tag">01 · Flagship</span>
+            <h3>The Sprint</h3>
+          </header>
+          <p class="service__body">A single, cinematic one-pager. Strategy, copy, design, build, ship. Seven calendar days from kickoff to live URL.</p>
+          <ul class="service__includes">
+            <li>Brand &amp; positioning audit</li>
+            <li>Hero-first conversion architecture</li>
+            <li>Custom motion &amp; type system</li>
+            <li>Performance + SEO + analytics wired</li>
+            <li>One revision round</li>
+          </ul>
+          <div class="service__price">
+            <span class="service__price-from">From</span>
+            <span class="service__price-amount">€2,400</span>
+          </div>
+        </article>
+
+        <article class="service service--feature" data-cursor-hover>
+          <header class="service__head">
+            <span class="service__tag">02 · Most chosen</span>
+            <h3>The Director's Cut</h3>
+          </header>
+          <p class="service__body">Everything in The Sprint, plus an extended narrative arc — case studies, testimonials, pricing, and a tailored motion language built to your brand.</p>
+          <ul class="service__includes">
+            <li>Everything in The Sprint</li>
+            <li>Bespoke motion &amp; cursor design</li>
+            <li>Case study / proof architecture</li>
+            <li>Two revision rounds</li>
+            <li>Two-week iteration window post-launch</li>
+          </ul>
+          <div class="service__price">
+            <span class="service__price-from">From</span>
+            <span class="service__price-amount">€4,800</span>
+          </div>
+        </article>
+
+        <article class="service" data-cursor-hover>
+          <header class="service__head">
+            <span class="service__tag">03 · Retainer</span>
+            <h3>The Studio</h3>
+          </header>
+          <p class="service__body">An ongoing partnership. Monthly retained access to the studio — A/B tests, new pages, motion updates, and quarterly performance reviews.</p>
+          <ul class="service__includes">
+            <li>Quarterly performance review</li>
+            <li>Continuous A/B testing</li>
+            <li>New page production</li>
+            <li>Priority response window</li>
+            <li>Founder access (no account managers)</li>
+          </ul>
+          <div class="service__price">
+            <span class="service__price-from">From</span>
+            <span class="service__price-amount">€1,600<span class="service__per">/mo</span></span>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ============ SCENE 05 — PROCESS ============ -->
+    <section class="process" id="process" data-scene-id="05">
+      <div class="scene-marker">
+        <span>Scene 05</span><span class="scene-marker__sep">—</span><span>Process</span>
+      </div>
+
+      <h2 class="section-title">Seven days, <em>one page.</em></h2>
+
+      <ol class="process__list" role="list">
+        <li class="process__step">
+          <div class="process__num"><span>01</span></div>
+          <div class="process__body">
+            <h3>Brief &amp; brand audit</h3>
+            <p>30-minute call. We pull the thread on your positioning, audience, and what's actually selling. Walk out with the page architecture written.</p>
+            <span class="process__time">Day 01</span>
+          </div>
+        </li>
+        <li class="process__step">
+          <div class="process__num"><span>02</span></div>
+          <div class="process__body">
+            <h3>Direction &amp; copy</h3>
+            <p>Aesthetic direction locked. First draft of every word on the page — headline to footer fineprint. Async approval.</p>
+            <span class="process__time">Day 02 – 03</span>
+          </div>
+        </li>
+        <li class="process__step">
+          <div class="process__num"><span>03</span></div>
+          <div class="process__body">
+            <h3>Design &amp; build</h3>
+            <p>Page designed and coded in parallel. Motion language, custom cursor, every section a scene. You see it live, in private, by end of Day 05.</p>
+            <span class="process__time">Day 04 – 05</span>
+          </div>
+        </li>
+        <li class="process__step">
+          <div class="process__num"><span>04</span></div>
+          <div class="process__body">
+            <h3>Revisions &amp; ship</h3>
+            <p>One round of revisions. Performance pass. SEO &amp; analytics wired. Push to your domain. Champagne optional.</p>
+            <span class="process__time">Day 06 – 07</span>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ SCENE 06 — PROOF / PULL QUOTE ============ -->
+    <section class="proof" id="proof" data-scene-id="06">
+      <div class="scene-marker">
+        <span>Scene 06</span><span class="scene-marker__sep">—</span><span>Proof</span>
+      </div>
+
+      <figure class="quote">
+        <blockquote>
+          <span class="quote__mark" aria-hidden="true">"</span>
+          <p>Veltrion built our landing page in a week and it punched far above the price. Bookings doubled in the first month. Levente actually <em>listens</em> — rare and good.</p>
+        </blockquote>
+        <figcaption>
+          <span class="quote__name">Ludwighaus team</span>
+          <span class="quote__role">Alpine panzió · Client since 2025</span>
+        </figcaption>
+      </figure>
+
+      <div class="proof__stats">
+        <div class="stat">
+          <span class="stat__num">07</span>
+          <span class="stat__label">Days from kickoff to live</span>
+        </div>
+        <div class="stat">
+          <span class="stat__num">2×</span>
+          <span class="stat__label">Bookings month-over-month</span>
+        </div>
+        <div class="stat">
+          <span class="stat__num">100<span class="stat__small">/100</span></span>
+          <span class="stat__label">Lighthouse performance</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SCENE 07 — CTA / CLOSE ============ -->
+    <section class="cta" id="contact" data-scene-id="07">
+      <div class="scene-marker">
+        <span>Scene 07</span><span class="scene-marker__sep">—</span><span>End credits</span>
+      </div>
+
+      <h2 class="cta__title">
+        <span data-reveal-chars>Let's build</span>
+        <span data-reveal-chars class="cta__title--italic">yours.</span>
+      </h2>
+
+      <p class="cta__sub">Q3 2026 has one slot remaining. Drop a line — a sentence about your brand and what you're trying to ship is enough.</p>
+
+      <a href="mailto:hello@veltrion.studio?subject=Project%20inquiry" class="btn btn--accent btn--large" data-cursor-hover>
+        <span>hello@veltrion.studio</span>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 12h12.5l-4.7-4.7 1.4-1.4L21.4 12l-7.2 7.2-1.4-1.4 4.7-4.8H5z"/></svg>
+      </a>
+
+      <p class="cta__fineprint">Replies within one business day. No pitch decks. No account managers. You'll talk to the founder.</p>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="foot">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <span class="foot__brand-mark">Veltrion Studio</span>
+        <span class="foot__brand-tag">Cinematic landing pages, shipped in seven days.</span>
+      </div>
+      <nav class="foot__nav" aria-label="Footer">
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#process">Process</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="foot__contact">
+        <a href="mailto:hello@veltrion.studio" data-cursor-hover>hello@veltrion.studio</a>
+        <span>Budapest · Working worldwide</span>
+      </div>
+    </div>
+    <div class="foot__bottom">
+      <span>© 2026 Veltrion Studio</span>
+      <span class="foot__credits">Designed &amp; built in-house · No templates</span>
+      <span>Press play. Roll credits.</span>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/script.js?v=25"></script>
+</body>
+</html>
